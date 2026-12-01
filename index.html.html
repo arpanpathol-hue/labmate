@@ -478,7 +478,7 @@ body.rd-n2 .rep-page .end{color:#777}
 <style id="arpan-rounded-rectangle-navigation">
 /* Consistent rounded-rectangle UI, including the numbered top navigation */
 button,input,select,textarea,.panel,.admin-box,.calculator-box,.global-filter-box,
-details,.device-item,#rs36,#sk36,#ios36,.v37-controls,.v37-group {
+details,.device-item,#rs36,#sk36 {
   border-radius:9px!important;
 }
 #arpanTop .tb,#arpanTop .tb.t36 {
@@ -5407,8 +5407,9 @@ function setPC(on,save){document.body.classList.toggle("pcv",on);document.body.c
  if(window.rep)try{window.rep()}catch(e){}}
 $("tbPc").onclick=()=>{const on=!document.body.classList.contains("pcv");setPC(on,true);toast(on?"🖥️ PC view ON – form left, report right":"📱 Mobile view")};
 addEventListener("resize",layoutBar);addEventListener("orientationchange",()=>setTimeout(layoutBar,300));
-let pc0=G("arpan-pcv",null);if(pc0===null)pc0=localStorage.getItem("arpan-android-desktop-view")==="1";
-setPC(!!pc0,false);
+let pc0=false;
+try{localStorage.setItem("arpan-pcv",JSON.stringify(false));localStorage.setItem("arpan-android-desktop-view","0")}catch(e){}
+setPC(false,false);
 /* ---- single microphone (top bar) ---- */
 function syncMic(){const b=$("vcBtn"),t=$("tbMic");if(!b){t.style.display="none";return}
  const box=b.closest(".np");if(box)box.classList.add("arpan-hide");const on=/ON\b/.test(b.textContent);t.classList.toggle("on",on);t.title=on?"Microphone ON – tap to turn off":"Microphone OFF – tap to turn on";
@@ -5470,7 +5471,7 @@ applyVis(false);setPC(!!pc0,false);setTimeout(()=>{layoutBar();if(window.rep)try
 #arpanTop .tb.t36.on{background:#0b6bcb;border-color:#0b6bcb;color:#fff}
 @media(max-width:640px){#arpanTop>b{display:none}#arpanTop{justify-content:flex-end}}
 .pp36-hide{display:none!important}
-#rs36,#sk36,#ios36{margin:8px 0;padding:8px;border:1px solid var(--ln);border-radius:8px}
+#rs36,#sk36{margin:8px 0;padding:8px;border:1px solid var(--ln);border-radius:8px}
 #rs36 .ck,.cb36 .ck{display:inline-flex;align-items:center;gap:5px;margin:4px 12px 4px 0;font-size:13px;color:var(--ink)}
 #rs36 .ck input,.cb36 .ck input{width:auto;min-height:0}
 .cb36{margin:6px 0;padding:4px 8px;border:1px dashed var(--ln);border-radius:6px}
@@ -5480,9 +5481,7 @@ applyVis(false);setPC(!!pc0,false);setTimeout(()=>{layoutBar();if(window.rep)try
 #sk36 td{padding:3px 4px;border-bottom:1px solid var(--ln);color:var(--ink)}
 #sk36 button{min-height:0;padding:4px 8px;font-size:12px}
 #sk36 .rec{background:#f59e0b;color:#fff}
-#ios36bar{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:99996;background:#0b3b60;color:#fff;border-radius:12px;padding:10px;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-#ios36bar button{min-height:0;padding:6px 12px;border-radius:16px}
-@media print{#tap36,#ios36bar,.t36{display:none!important}}
+@media print{#tap36,.t36{display:none!important}}
 </style>
 <script>
 /* v36 */
@@ -5572,14 +5571,7 @@ if($("sharePdf"))$("sharePdf").onclick=async()=>{const m=$("ms"),say=t=>{if(m)m.
  const go=async f=>{if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:pName()});say("Shared.")}catch(e){if(e.name==="AbortError")say("Share cancelled.");else{say("Tap the green button to share.");tapShare(f)}}}else{download(f,f.name);say("Direct sharing not supported here; PDF downloaded: "+f.name)}};
  if(cache&&cache.sig===sigOf()){go(cache.f);return}
  say("Creating PDF…");try{const b=await makePdf();await go(new File([b],pName()+".pdf",{type:"application/pdf"}))}catch(e){say("Share error: "+e.message)}};
-/* open in Chrome / Safari (iPhone) */
-const host=document.querySelector("#mainSettings>div");
-if(host){const d=document.createElement("details");d.id="ios36";d.innerHTML='<summary>📱 iPhone — open this page in Chrome / Safari</summary><label for="io36">When the page opens on iPhone</label><select id="io36"><option value="ask">Ask me each time</option><option value="chrome">Always open in Chrome</option><option value="safari">Stay in Safari</option></select><p class="t">Chrome works only when the page is opened from a web link (not a file).</p>';host.insertBefore(d,host.firstChild);$("io36").value=G("arpan-iosopen","ask");$("io36").onchange=e=>S("arpan-iosopen",e.target.value)}
-function chromeUrl(){return location.href.replace(/^https:/,"googlechromes:").replace(/^http:/,"googlechrome:")}
-if(IOS&&/^https?:/.test(location.protocol)&&!/CriOS/.test(navigator.userAgent)){const p=G("arpan-iosopen","ask");
- if(p==="chrome")location.href=chromeUrl();
- else if(p==="ask"){const b=document.createElement("div");b.id="ios36bar";b.innerHTML='<span style="flex:1">Open this report app in:</span><button type="button" id="ioC">Chrome</button><button type="button" id="ioS">Safari</button>';document.body.appendChild(b);
-  $("ioC").onclick=()=>{S("arpan-iosopen","chrome");location.href=chromeUrl()};$("ioS").onclick=()=>{S("arpan-iosopen","safari");b.remove()}}}
+/* iPhone browser-choice prompt removed: the page remains in the browser opened by the user. */
 /* ===== colour Apply buttons ===== */
 window.addEventListener("input",cx,true);window.addEventListener("change",cx,true);
 function cx(e){const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="color"||t.__go)return;e.stopImmediatePropagation();const b=t.__ap;if(b)b.classList.add("pend")}
@@ -5623,22 +5615,17 @@ setTimeout(()=>{const h=bar.getBoundingClientRect().height;document.documentElem
 <style id="arpan-v37-ui">
 /* v37: crisp rectangular controls and report visibility controls */
 .panel,.admin-box,.calculator-box,.global-filter-box,.tpl-pt-card,.tpl-table-wrap,
-#rs36,#sk36,#ios36,details,.device-item,.r input,.r select,
+#rs36,#sk36,details,.device-item,.r input,.r select,
 input,select,textarea,button,.rep-page .tpl-table-wrap{border-radius:9px!important}
 #arpanTop .tb{border-radius:9px!important}
-.v37-controls{border:1px solid var(--ln);padding:10px;margin:8px 0;background:var(--bg)}
-.v37-controls .v37-group{padding:7px 0;border-bottom:1px solid var(--ln)}
-.v37-controls .v37-group:last-child{border-bottom:0}
-.v37-controls label{display:inline-flex;align-items:center;gap:6px;margin:4px 12px 4px 0;font-size:13px;color:var(--ink)}
-.v37-controls input[type=checkbox]{width:auto;min-height:0}
-@media print{.v37-controls{display:none!important}}
 </style>
 <script id="arpan-v37-script">
 (function(){
  const $=id=>document.getElementById(id), G=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}, S=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
  const key="arpan-v37-visibility";
  const defaults={header:true,patient:true,title:true,table:true,test:true,result:true,unit:true,range:true,footer:true};
- const state=Object.assign({},defaults,G(key,{}));
+ const state=Object.assign({},defaults);
+ try{localStorage.setItem(key,JSON.stringify(defaults))}catch(e){}
  const selectors={
   header:".rep-page .tpl-header,.rep-page .tpl-loc-bar",
   patient:".rep-page .tpl-pt-card",
@@ -5670,30 +5657,8 @@ input,select,textarea,button,.rep-page .tpl-table-wrap{border-radius:9px!importa
   if(window.rep && !apply.running){apply.running=true;try{window.rep()}catch(e){}finally{apply.running=false}}
  }
  const host=document.querySelector("#mainSettings>div");
- if(host){
-  const d=document.createElement("details");d.id="v37Visibility";d.className="admin-box";
-  d.innerHTML='<summary>👁 Report boxes &amp; columns — Show / Hide controls</summary><p class="t">Uncheck any item to hide it from the report. Your choices are saved on this device and can be changed any time.</p><div class="v37-controls">'+
-   '<div class="v37-group"><b>Report sections / boxes</b><br>'+
-   '<label><input type="checkbox" data-v37="header"> Header &amp; laboratory location</label>'+
-   '<label><input type="checkbox" data-v37="patient"> Patient information box</label>'+
-   '<label><input type="checkbox" data-v37="title"> Report title</label>'+
-   '<label><input type="checkbox" data-v37="table"> Entire test table</label>'+
-   '<label><input type="checkbox" data-v37="footer"> Footer / signature / bottom strip</label></div>'+
-   '<div class="v37-group"><b>Table columns (whole column)</b><br>'+
-   '<label><input type="checkbox" data-v37="test"> Test</label>'+
-   '<label><input type="checkbox" data-v37="result"> Result</label>'+
-   '<label><input type="checkbox" data-v37="unit"> Unit</label>'+
-   '<label><input type="checkbox" data-v37="range"> Reference Range</label></div>'+
-   '<div class="row"><button type="button" id="v37ShowAll">Show all</button><button type="button" class="gh" id="v37HideAll">Hide all</button><button type="button" class="gh" id="v37Reset">Reset defaults</button></div>'+
-   '<div class="t" id="v37Status" aria-live="polite"></div></div>';
-  host.insertBefore(d,host.firstChild);
-  d.querySelectorAll("[data-v37]").forEach(c=>{c.checked=!!state[c.dataset.v37]});
-  d.addEventListener("change",e=>{const c=e.target;if(!c.dataset.v37)return;state[c.dataset.v37]=c.checked;apply();$("v37Status").textContent="Visibility updated and saved."});
-  function setAll(v){Object.keys(state).forEach(k=>state[k]=v);d.querySelectorAll("[data-v37]").forEach(c=>c.checked=v);apply();$("v37Status").textContent=v?"All report sections and columns are visible.":"All report sections and columns are hidden."}
-  $("v37ShowAll").onclick=()=>setAll(true);
-  $("v37HideAll").onclick=()=>setAll(false);
-  $("v37Reset").onclick=()=>{Object.assign(state,defaults);d.querySelectorAll("[data-v37]").forEach(c=>c.checked=true);apply();$("v37Status").textContent="Default visibility restored."};
- }
+ // Report boxes/columns settings UI removed; report visibility remains at its default.
+
  // Number the six main navigation destinations in the same order as the sections below.
  const top=$("arpanTop");
  if(top){
@@ -6315,17 +6280,7 @@ body.ribbon-classic #arpanRibbon{display:none!important}
   if(a==='classic'){setMode('classic');return}
  };
  ribbon.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)action(b.dataset.act)});
- // Add a visible preference in Settings (and therefore reachable from the ribbon Settings tab).
- if(!$('arpanRibbonSettings')){
-  const box=document.createElement('details');box.id='arpanRibbonSettings';box.className='admin-box';box.open=true;
-  box.innerHTML='<summary>🧭 Navigation & Workspace Style</summary><div style="padding:10px 2px"><label for="arpanUiMode">Choose navigation interface</label><select id="arpanUiMode"><option value="ribbon">Microsoft Word-style Ribbon only</option><option value="classic">Classic / Old Navigation only</option><option value="both">Both: Ribbon + Classic Navigation</option></select><p class="t" id="arpanUiModeStatus">Choose one navigation style or use both together.</p><div style="margin-top:12px;border-top:1px solid var(--ln);padding-top:10px"><label for="arpanWorkspaceStyle">Microsoft Word Workspace &amp; Interface (20 styles)</label><select id="arpanWorkspaceStyle">'+workspaceStyles.map(x=>'<option value="'+x[0]+'">'+x[0]+'. '+x[1]+'</option>').join('')+'</select><p class="t" id="arpanWorkspaceStyleStatus">Choose one of 20 Word-inspired workspace interfaces.</p><button type="button" id="arpanWorkspaceStyleApply">Apply Workspace Interface</button></div><div style="margin-top:10px"><label for="arpanRibbonStyle">Microsoft Word Ribbon Colour (20 designs)</label><select id="arpanRibbonStyle">'+ribbonStyles.map(x=>'<option value="'+x[0]+'">'+x[0]+'. '+x[1]+'</option>').join('')+'</select><p class="t">Choose a professional colour design for the Ribbon. Report colours and A4 print layout remain unchanged.</p><button type="button" id="arpanRibbonStyleApply">Apply Ribbon Design</button></div><p class="t">Your navigation selection and Ribbon design are saved on this device.</p><button type="button" id="arpanUiModeApply">Apply navigation selection</button></div>';
-  settings.querySelector(':scope>div')?.prepend(box);
-  $('arpanUiModeApply').addEventListener('click',()=>setMode($('arpanUiMode').value));
-  $('arpanUiMode').addEventListener('change',()=>setMode($('arpanUiMode').value));
-  $('arpanRibbonStyleApply').addEventListener('click',()=>applyRibbonStyle($('arpanRibbonStyle').value));
-  $('arpanWorkspaceStyleApply').addEventListener('click',()=>applyWorkspaceStyle($('arpanWorkspaceStyle').value));
-  $('arpanWorkspaceStyle').addEventListener('change',()=>applyWorkspaceStyle($('arpanWorkspaceStyle').value));
- }
+ // Navigation/workspace style preferences removed.
  // v62: Navigation shortcuts, detachable utility panels, and user-pinnable sections.
  const navHost=document.createElement('div');navHost.id='arpanNavDetachedHost';document.body.appendChild(navHost);
  const detached=[
@@ -8190,6 +8145,16 @@ html body.aplHdrGrad.stat:not([class*="rd-c"]):not([class*="rd-n"]):not([class*=
  setTimeout(sync,600);setTimeout(sync,2000);
 })();
 </script>
+
+<style id="arpan-universal-responsive">
+html{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;}
+body{width:100%;max-width:100%;min-width:0;}
+.wrap{width:100%;max-width:1340px;margin-inline:auto;}
+@media (max-width:980px){body:not(.pcv) .wrap{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important;max-width:100%!important;padding:8px!important;}body:not(.pcv) .wrap>.panel{width:100%!important;max-width:100%!important;min-width:0!important;position:static!important;max-height:none!important;overflow:visible!important;}}
+@media (max-width:520px){body:not(.pcv) .wrap{padding:6px!important;gap:8px!important;}body:not(.pcv) .g{grid-template-columns:minmax(0,1fr)!important;}body:not(.pcv) .g .f{grid-column:1/-1;}body:not(.pcv) input,body:not(.pcv) select,body:not(.pcv) textarea{max-width:100%;font-size:16px!important;}body:not(.pcv) .r{grid-template-columns:minmax(0,1fr) 62px 48px 68px 24px 20px!important;gap:3px!important;}}
+@media (hover:none){button{touch-action:manipulation;}}
+@media print{.wrap{width:100%!important;max-width:none!important;}}
+</style>
 </body>
 
 <script id="v74-tlc-dlc-special-search">
