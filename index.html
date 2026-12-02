@@ -3,50 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f1f4f7">
-<script>
-/* Arpan theme engine: mode = light | dark | auto. Default = light on every device. */
-(function(){
-var K='arpan-theme-mode',KL='arpan-theme-light',KD='arpan-theme-dark',KT='arpan-device-theme';
-function g(k){try{var v=localStorage.getItem(k);return v==null?null:JSON.parse(v)}catch(e){return null}}
-function s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-function ok(t){return typeof t==='string'&&/^(light|dark|[wid]-[a-z]+)$/.test(t)}
-function isDark(t){return t==='dark'||/^d-/.test(t)||t==='w-ember'||t==='i-midnight'}
-var mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
-var st={mode:'light',light:'light',dark:'dark'};
-(function init(){
- var m=g(K),l=g(KL),d=g(KD),old=g(KT);
- if(!old){var a=g('arpan-appearance-v3');old=a&&a.reportTheme}
- if(ok(l)&&!isDark(l))st.light=l; if(ok(d)&&isDark(d))st.dark=d;
- if(m==='light'||m==='dark'||m==='auto'){st.mode=m}
- else if(ok(old)){ /* migrate an earlier choice */
-   if(isDark(old)){st.mode='dark';st.dark=old}else{st.mode='light';st.light=old}
- }
-})();
-function theme(){var eff=st.mode==='auto'?(mq&&mq.matches?'dark':'light'):st.mode;return eff==='dark'?st.dark:st.light}
-function apply(){
- var t=theme(),r=document.documentElement;
- r.setAttribute('data-theme',t);r.style.colorScheme=isDark(t)?'dark':'light';
- s(KT,t);
- var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=isDark(t)?'#0F172A':'#f1f4f7';
- try{window.dispatchEvent(new CustomEvent('arpan-theme',{detail:{mode:st.mode,theme:t,dark:isDark(t)}}))}catch(e){}
- return t;
-}
-function save(){s(K,st.mode);s(KL,st.light);s(KD,st.dark)}
-window.ArpanTheme={
- state:st,isDark:isDark,apply:apply,
- setMode:function(m){if(m!=='light'&&m!=='dark'&&m!=='auto')return;st.mode=m;save();apply()},
- /* a style picked from the theme list: remember it and switch to its day/night side */
- pickStyle:function(t){if(!ok(t))return;if(isDark(t)){st.dark=t;st.mode='dark'}else{st.light=t;st.mode='light'}save();apply()}
-};
-if(mq){var f=function(){if(st.mode==='auto')apply()};mq.addEventListener?mq.addEventListener('change',f):mq.addListener&&mq.addListener(f)}
-apply();
-})();
-</script>
 <title>ARPAN PATHO LAB - Report Generator v32 (Expanded Calculators & Settings) + v33 Top Menu + v63</title>
 <style>
 :root{--bg:#f1f4f7;--sf:#fff;--ink:#17252f;--mu:#5d6f7b;--ln:#d3dce3;--ac:#0b3b60;--ai:#fff;--rd:#b00000;--ui-font:Roboto,"Segoe UI",system-ui,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F172A;--sf:#1E293B;--ink:#E5EDF7;--mu:#9FB0C5;--ln:#334155;--ac:#5aa6ee;--ai:#06182a;--rd:#ff8a80}}
 :root[data-theme="dark"]{--bg:#0F172A;--sf:#1E293B;--ink:#E5EDF7;--mu:#9FB0C5;--ln:#334155;--ac:#5aa6ee;--ai:#06182a;--rd:#ff8a80}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--ui-font)}
@@ -478,7 +438,7 @@ body.rd-n2 .rep-page .end{color:#777}
 <style id="arpan-rounded-rectangle-navigation">
 /* Consistent rounded-rectangle UI, including the numbered top navigation */
 button,input,select,textarea,.panel,.admin-box,.calculator-box,.global-filter-box,
-details,.device-item,#rs36,#sk36 {
+details,.device-item,#rs36,#sk36,#ios36,.v37-controls,.v37-group {
   border-radius:9px!important;
 }
 #arpanTop .tb,#arpanTop .tb.t36 {
@@ -785,14 +745,7 @@ body.rd-lab4 .rep-page-num{
 <div id="tsStatus" class="t" role="status"></div><div id="tsPreview" class="rows" style="max-height:240px"></div>
 </div></details>
 
-<div class="global-filter-box" id="settingsFinder">
-  <h3>🔎 Search Settings</h3>
-  <div class="g" style="margin-bottom:4px">
-    <div class="f"><label for="settingsSearchInput">Search setting name</label><input id="settingsSearchInput" type="search" autocomplete="off" placeholder="Type e.g. Calculators, Cloud Sync, Devices, Report Design…"></div>
-    <div class="f"><label for="settingsSearchSelect">Select setting to open directly</label><select id="settingsSearchSelect"><option value="">Search or choose a setting…</option></select></div>
-  </div>
-  <div class="h" id="settingsSearchStatus" aria-live="polite">Type a setting name, select it, and that section will open automatically.</div>
-</div>
+<!-- Settings search panel removed; navigation search remains available. -->
 <!-- 3. Special option & Calculators -->
 <details class="edit" id="calculatorsOption">
 <summary>🧮 Calculators</summary>
@@ -1318,7 +1271,6 @@ Hospital Road, Dulhin Bazar (Patna)</textarea></div>
 </div>
 <div class="f"><label for="reportDesign">🎨 Report design / layout template (copy of your earlier report formats)</label><select id="reportDesign"><option value="modern">Modern – table with blue header</option><option value="c1">Classic 1 – red microscope icons, serif, blue address</option><option value="c2">Classic 2 – grey microscope + APL badge, bold serif</option><option value="c3">Classic 3 – maroon title with teal bar, blue microscopes</option><option value="c4">Classic 4 – red stand icons, Unit column, letter-spaced headings</option><option value="c5">Classic 5 – boxed icons, grey grid header, sans-serif</option><option value="lab4">Layout 4 (alternate headings) – Laboratory Report (pill title, Unit column, page pill)</option></select><div class="h">Changes the whole report layout instantly. Tests, ranges and patient data stay the same.</div></div>
 <div class="f" id="reportTitleChoiceBox" style="border:1.5px solid var(--ac);border-radius:8px;padding:10px"><label style="font-weight:700">📝 Report Title (shown below the Lab Information box)</label><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px"><label style="display:flex;gap:6px;align-items:center;margin:0"><input type="radio" name="reportTitleChoice" value="AUTO" style="width:auto"> Auto — follows “Blood / Urine print” and the tests on each page (recommended)</label><label style="display:flex;gap:6px;align-items:center;margin:0"><input type="radio" name="reportTitleChoice" value="BLOOD" style="width:auto"> REPORT ON EXAMINATION OF BLOOD (all pages)</label><label style="display:flex;gap:6px;align-items:center;margin:0"><input type="radio" name="reportTitleChoice" value="URINE" style="width:auto"> REPORT ON EXAMINATION OF URINE (all pages)</label></div><div class="h" id="reportTitleChoiceNote">This title is shown only in the "Modern – table with blue header" layout.</div></div>
-<div><label for="themeMode">Theme mode (day / night)</label><select id="themeMode"><option value="light">☀️ Light (same on every device)</option><option value="dark">🌙 Night</option><option value="auto">🔄 Auto – follow device</option></select></div>
 <div><label for="reportTheme">Interface theme</label><select id="reportTheme"><option value="light">Light</option><option value="dark">Dark</option></select></div>
 <div class="f"><label><input type="checkbox" id="autoBold" checked style="width:auto"> Automatically bold out-of-range results</label><label><input type="checkbox" id="hbPercent" checked style="width:auto"> Show Sahli Hb percentage beside Hb result (100% = ${calcLogic.hbReference} g/dL)</label></div>
 <div class="f"><label for="manualFlag">Manual result emphasis (select test row first)</label><select id="manualFlag"><option value="auto">Automatic only</option><option value="bold">Force bold</option><option value="normal">Normal weight</option><option value="red">Force abnormal colour</option><option value="custom">Use selected result colour</option></select></div>
@@ -1515,8 +1467,8 @@ Hospital Road, Dulhin Bazar (Patna)</textarea></div>
 const $=i=>document.getElementById(i),E=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const NEG=n=>">"+n+"|-|NEGATIVE";
 const P={
-"Hematology":["#Hematology","Hemoglobin (Hb)|g/dL|13.5 - 18.0","Total Leukocyte Count (T.C. of W.B.C.)|/cmm|5,000 - 11,000","##Differential Leukocyte Count (DLC)",">Neutrophils|%|55 - 65",">Lymphocytes|%|30 - 35",">Eosinophils|%|01 - 05",">Monocytes|%|00 - 02",">Basophils|%|00 - 03","##ESR & Coagulation Profile","ESR (1st Hour)|mm|-","ESR (2nd Hour)|mm|-","ESR (Average)|mm/hr|0 - 20","Bleeding Time (B.T.)|sec|15 - 120 sec","Clotting Time (C.T.)|min|3 - 6 min","##Troponin T",">Troponin T|-|NEGATIVE"],
-"ESR & coagulation":["##ESR & Coagulation Profile","ESR (1st Hour)|mm|-","ESR (2nd Hour)|mm|-","ESR (Average)|mm/hr|0 - 20","Bleeding Time (B.T.)|sec|15 - 120 sec","Clotting Time (C.T.)|min|3 - 6 min"],
+"Hematology":["#Hematology","Hemoglobin (Hb)|g/dL|13.5 - 18.0","Total Leukocyte Count (T.C. of W.B.C.)|/cmm|5,000 - 11,000","##Differential Leukocyte Count (DLC)",">Neutrophils|%|55 - 65",">Lymphocytes|%|30 - 35",">Eosinophils|%|01 - 05",">Monocytes|%|00 - 02",">Basophils|%|00 - 03","Bleeding Time (B.T.)|sec|15 - 120 sec","Clotting Time (C.T.)|min|3 - 6 min","##ESR & Coagulation Profile","ESR (1st Hour)|mm|-","ESR (2nd Hour)|mm|-","ESR (Average)|mm/hr|0 - 20","##Troponin T",">Troponin T|-|NEGATIVE"],
+"ESR & coagulation":["#ESR & Coagulation Profile","ESR (1st Hour)|mm|-","ESR (2nd Hour)|mm|-","ESR (Average)|mm/hr|0 - 20","Bleeding Time (B.T.)|sec|15 - 120 sec","Clotting Time (C.T.)|min|3 - 6 min"],
 "Blood grouping":["#Hematology","##Blood Grouping","ABO Blood Group|-|-","Rh Type|-|-"],
 "Biochemistry":["#Clinical Biochemistry","Blood Sugar Fasting|mg/dL|70 - 110","Blood Sugar (PP)|mg/dL|70 - 150","Blood Sugar Random|mg/dL|70 - 150","##Liver Function","SGPT / (ALT)|IU/L|5 - 35",">SGOT / (AST)|IU/L|5 - 35",">Serum Bilirubin Total|mg/dL|0.3 - 1.2",">Serum Bilirubin Direct|mg/dL|0.0 - 0.3",">Serum Bilirubin Indirect|mg/dL|0.2 - 0.9","##Kidney Function",">Serum Creatinine|mg/dL|0.6 - 1.2",">Serum Uric Acid|mg/dL|2.50 - 6.00","##Troponin T",">Troponin T|-|NEGATIVE"],
 "Liver Function Test (Complete)":["#Clinical Biochemistry","##LIVER FUNCTION TEST (LFT)","SGPT / (ALT)|IU/L|5 - 35","SGOT / (AST)|IU/L|5 - 35","Alkaline Phosphatase (ALP)|U/L|Adult lab range","Gamma Glutamyl Transferase (GGT)|U/L|Adult lab range","Serum Bilirubin Total|mg/dL|0.3 - 1.2","Serum Bilirubin Direct|mg/dL|0.0 - 0.3","Serum Bilirubin Indirect|mg/dL|0.2 - 0.9","Total Protein|g/dL|6.0 - 8.3","Serum Albumin|g/dL|3.5 - 5.0","Serum Globulin|g/dL|2.0 - 3.5","A/G Ratio|-|1.0 - 2.2"],
@@ -1524,7 +1476,7 @@ const P={
 "Lipid Profile (Complete)":["#Clinical Biochemistry","##LIPID PROFILE","Total Cholesterol|mg/dL|Desirable < 200","Triglycerides (TG)|mg/dL|Normal < 150","HDL Cholesterol|mg/dL|> 40","LDL Cholesterol (Calculated)|mg/dL|Optimal < 100","VLDL Cholesterol (Calculated)|mg/dL|5 - 40","Total Cholesterol / HDL Ratio|-|Lab-specific","LDL / HDL Ratio|-|Lab-specific"],
 "Widal test":["#Serology","##Widal Test (Salmonella Typhi)",NEG("Widal Test: S. Typhi (O) [1:20]"),NEG("Widal Test: S. Typhi (H) [1:20]"),NEG("Widal Test: S. Typhi (AH) [1:20]"),NEG("Widal Test: S. Typhi (BH) [1:20]")],
 "Serology":["#Serology","##Malarial Parasite (MP)",">Plasmodium vivax (Pv)|-|NEGATIVE",">Plasmodium falciparum (Pf)|-|NEGATIVE","##DENGUE TEST",">Dengue NS1 Antigen|-|NEGATIVE",">Dengue IgG Antibody|-|NEGATIVE",">Dengue IgM Antibody|-|NEGATIVE","##Widal Test (Salmonella Typhi)",NEG("Widal Test: S. Typhi (O) [1:20]"),NEG("Widal Test: S. Typhi (H) [1:20]"),NEG("Widal Test: S. Typhi (AH) [1:20]"),NEG("Widal Test: S. Typhi (BH) [1:20]"),"HIV (1&2)|-|NEGATIVE","HBsAg (Hepatitis B)|-|NEGATIVE","HCV (Hepatitis C)|-|NEGATIVE","VDRL (Syphilis)|-|NEGATIVE","##Troponin T",">Troponin T|-|NEGATIVE"],
-"CBC (automated)":["#CBC TEST","White Blood Cell (WBC) Count|/cumm|4.0 - 11.0","Red Blood Cell (RBC) Count|milli/cumm|4.40 - 6.00","Hemoglobin (Hb)|g/dL|13.5 - 18.0","PCV (Packed Cell Volume)|%|40.0 - 50.0","Hematocrit (HCT)|%|40.0 - 52.0","MCV (Mean Corpuscular Volume)|fL|80.0 - 100.0","MCH (Mean Corpuscular Hb)|pg|27.0 - 33.0","MCHC|g/dL|31.0 - 36.0","RDW (Red Cell Distribution Width)|%|<16.4","Platelet Count|x10³/cumm|150 - 450","##Differential Leukocyte Count (Automated)","Neutrophils|%|49.0 - 74.0","Lymphocytes|%|26.0 - 46.0","Monocytes|%|2.0 - 12.0","Eosinophils|%|0.0 - 5.0","Basophils|%|0.0 - 2.0","##Absolute Leukocyte Counts","Absolute Neutrophil Count (ANC)|cell/mcL|1500 - 7500","Absolute Lymphocyte Count (ALC)|cell/mcL|1300 - 3500","Absolute Monocyte Count (AMC)|cell/mcL|200 - 950","Absolute Eosinophil Count (AEC)|cell/mcL|0 - 500","Absolute Basophil Count (ABC)|cell/mcL|0 - 300"],
+"CBC (automated)":["#DEPARTMENT OF HAEMATOLOGY","##CBC-Complete Blood Count (WHOLE BLOOD EDTA)","Hemoglobin(HB)|g/dl|12.0-15.0","##Red Blood Cell Indices","Erythrocyte count (RBC COUNT)|million/cmm|4.5-5.5","Packed Cell Volume(Hematocrit)|%|36-46","Mean Cell Volume (MCV)|fL|83-101","Mean Cell Haemoglobin (MCH)|pg|27-32","Mean Corpuscular Hb Concn. (MCHC)|g/dl|31.5-34.5","RDW - CV|%|11.0-16.0","RDW - SD|fl|35.0-56.0","##Total Count and Differential Count","Total Leucocyte Count (WBC)|Cells/cumm|4000-11000","Neutrophils|%|40-80","Lymphocytes|%|20-40","Eosinophils|%|01-06","Monocytes|%|02-10","Basophils|%|00-02","Absolute Eosinophil Count|x10^3 Cells/uL|0.02-0.5","Absolute Monocyte Count|x10^3 Cells/uL|0.2-1.0","Absolute Lymphocyte Count|x10^3 Cells/uL|1.0-3.0","Absolute Neutrophil Count|x10^3 Cells/uL|2.0-7.0","Absolute Basophil Count|x10^3 Cells/uL|0-0.1","Platelet Count|Lakh/cumm|1.50-4.10"],
 "Urine routine":["##Physical Examination","Quantity||15 - 30 ml|20 ml","Colour||Pale Yellow / Straw|Straw","Consistency||Clear|Hazy","Specific Gravity||1.005 - 1.030|Q.N.S.","##Chemical Examination","Reaction (pH)||Acidic (4.6 - 8.0)|Acidic","Sugar||Nil|Nil","Albumin||Nil|Faint Trace","Phosphate||Nil|Nil","Mucin||Nil|Present (X)","Urates||Nil|Nil","Acetone Bodies||Nil|Nil","Bile Salt||Nil|Nil","Bile Pigment||Nil|Nil","Urobilinogen||Normal / Nil|Nil","##Microscopic Examination","(a) Erythrocytes (RBCs)||0 - 2 / hpf|0 - 2 / hpf","(b) Pus Cells (WBCs)||0 - 5 / hpf|A few","(c) Epithelial Cells||A few / hpf|A few","Casts (Cellular / Hyaline / Granular)||Nil / HPF|Nil","Chyle Test||Negative|Negative"],
 "Urine culture":["#URINE CULTURE & SENSITIVITY (URINE)","##TEST NAME : URINE CULTURE & SENSITIVITY","Specimen Type|||Urine","Culture|||POSITIVE","Organism Isolate|||E-COLI","Remark|||KINDLY CORRELATE WITH CLINICAL CONDITION.","Colony Count|||10^5 CFU/ML","##ANTIBIOGRAM","Amikacin|||Sensitive (+++)","Vancomycin|||Resistant","Ciprofloxacin|||Sensitive (+++)","Azithromycin|||Sensitive (+++)","Cephalexin|||Resistant","Ceftriaxone|||Sensitive (+)","Co-Trimaxazole|||Resistant","Cefuroxime|||Resistant","Ceftazidime|||Resistant","Levofloxacin|||Sensitive (+++)","Norfloxacin|||Sensitive (+)","Nalidixic acid|||Resistant","Ampicillin|||Sensitive (+++)","Linezolid|||Resistant","Piperacillin-tazobactam|||Sensitive (++)","Tetracycline|||Resistant","Moxifloxacin|||Sensitive (+)","Ofloxacin|||Sensitive (+++)"],
 "Immunology (Mantoux)":["#IMMUNOLOGY","MANTOUX TEST (Dose: 10 TU)|-|NEGATIVE"],
@@ -2411,7 +2363,7 @@ function rep(){
     const unit=String(r.u||"").trim();
     const resultWithUnit=displayVal&&unit&&unit!=="-"&&!displayVal.toLowerCase().includes(unit.toLowerCase())?displayVal+" "+unit:displayVal;
     if(__ug(r)==="C") return `<tr class="n4-culture-row" data-ug="C" data-cat="${sampleOf(r)}" style="${css}"><td class="${r.i?"ind":""}" style="${css}">${E(reportTest)}</td><td colspan="${c}" class="${cls}"${weightAttr} style="${[css,weight].filter(Boolean).join(";")}">${E(resultWithUnit)}</td></tr>`;
-    return `<tr data-ug="${__ug(r)}" data-dk="${r.dk||''}" data-st="${window.__irStat?window.__irStat(r.v,r.r):''}" data-cat="${sampleOf(r)}" style="${css}"><td class="${r.i?"ind":""}" style="${css}">${E(reportTest)}</td><td class="${cls}"${weightAttr} style="${[css,weight].filter(Boolean).join(";")}">${E(resultWithUnit)}</td><td style="${css}">${E(rangeTxt(r))}</td></tr>`;
+    return `<tr data-ug="${__ug(r)}" data-dk="${r.dk||''}" data-st="${window.__irStat?window.__irStat(r.v,r.r,r.n):''}" data-cat="${sampleOf(r)}" style="${css}"><td class="${r.i?"ind":""}" style="${css}">${E(reportTest)}</td><td class="${cls}"${weightAttr} style="${[css,weight].filter(Boolean).join(";")}">${E(resultWithUnit)}</td><td style="${css}">${E(rangeTxt(r))}</td></tr>`;
   });
 
   const analyzer=$("analyzerNote")?.value||"none";
@@ -4827,10 +4779,14 @@ fillSaved();
   return{sec,sub};
  }
  function addSingle(pn,n){
+  /* BT/CT are added under Hematology; their nested ESR & Coagulation heading is intentionally suppressed. */
+  const isBTCT=/bleeding\s*time|clotting\s*time|\bB\.?T\.?\b|\bC\.?T\.?\b/i.test(String(n||""));
+  if(isBTCT)pn="Hematology";
   const items=panel(pn),i=items.findIndex(it=>it.t==="test"&&it.n===n);if(i<0)return;
   const it=items[i];
   if(rows.some(r=>r.t==="test"&&low(r.n)===low(n))){say(n+" is already in the report.");return}
   const h=heads(items,i);
+  if(isBTCT)h.sub=null;
   undoStack.push(JSON.parse(JSON.stringify(rows)));redoStack=[];
   let start=-1,ok=true;
   if(h.sec){start=rows.findIndex(r=>r.t==="sec"&&low(r.n)===low(h.sec.n));if(start<0)ok=false}
@@ -5407,9 +5363,8 @@ function setPC(on,save){document.body.classList.toggle("pcv",on);document.body.c
  if(window.rep)try{window.rep()}catch(e){}}
 $("tbPc").onclick=()=>{const on=!document.body.classList.contains("pcv");setPC(on,true);toast(on?"🖥️ PC view ON – form left, report right":"📱 Mobile view")};
 addEventListener("resize",layoutBar);addEventListener("orientationchange",()=>setTimeout(layoutBar,300));
-let pc0=false;
-try{localStorage.setItem("arpan-pcv",JSON.stringify(false));localStorage.setItem("arpan-android-desktop-view","0")}catch(e){}
-setPC(false,false);
+let pc0=G("arpan-pcv",null);if(pc0===null)pc0=localStorage.getItem("arpan-android-desktop-view")==="1";
+setPC(!!pc0,false);
 /* ---- single microphone (top bar) ---- */
 function syncMic(){const b=$("vcBtn"),t=$("tbMic");if(!b){t.style.display="none";return}
  const box=b.closest(".np");if(box)box.classList.add("arpan-hide");const on=/ON\b/.test(b.textContent);t.classList.toggle("on",on);t.title=on?"Microphone ON – tap to turn off":"Microphone OFF – tap to turn on";
@@ -5471,7 +5426,7 @@ applyVis(false);setPC(!!pc0,false);setTimeout(()=>{layoutBar();if(window.rep)try
 #arpanTop .tb.t36.on{background:#0b6bcb;border-color:#0b6bcb;color:#fff}
 @media(max-width:640px){#arpanTop>b{display:none}#arpanTop{justify-content:flex-end}}
 .pp36-hide{display:none!important}
-#rs36,#sk36{margin:8px 0;padding:8px;border:1px solid var(--ln);border-radius:8px}
+#rs36,#sk36,#ios36{margin:8px 0;padding:8px;border:1px solid var(--ln);border-radius:8px}
 #rs36 .ck,.cb36 .ck{display:inline-flex;align-items:center;gap:5px;margin:4px 12px 4px 0;font-size:13px;color:var(--ink)}
 #rs36 .ck input,.cb36 .ck input{width:auto;min-height:0}
 .cb36{margin:6px 0;padding:4px 8px;border:1px dashed var(--ln);border-radius:6px}
@@ -5481,7 +5436,9 @@ applyVis(false);setPC(!!pc0,false);setTimeout(()=>{layoutBar();if(window.rep)try
 #sk36 td{padding:3px 4px;border-bottom:1px solid var(--ln);color:var(--ink)}
 #sk36 button{min-height:0;padding:4px 8px;font-size:12px}
 #sk36 .rec{background:#f59e0b;color:#fff}
-@media print{#tap36,.t36{display:none!important}}
+#ios36bar{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:99996;background:#0b3b60;color:#fff;border-radius:12px;padding:10px;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#ios36bar button{min-height:0;padding:6px 12px;border-radius:16px}
+@media print{#tap36,#ios36bar,.t36{display:none!important}}
 </style>
 <script>
 /* v36 */
@@ -5571,7 +5528,12 @@ if($("sharePdf"))$("sharePdf").onclick=async()=>{const m=$("ms"),say=t=>{if(m)m.
  const go=async f=>{if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:pName()});say("Shared.")}catch(e){if(e.name==="AbortError")say("Share cancelled.");else{say("Tap the green button to share.");tapShare(f)}}}else{download(f,f.name);say("Direct sharing not supported here; PDF downloaded: "+f.name)}};
  if(cache&&cache.sig===sigOf()){go(cache.f);return}
  say("Creating PDF…");try{const b=await makePdf();await go(new File([b],pName()+".pdf",{type:"application/pdf"}))}catch(e){say("Share error: "+e.message)}};
-/* iPhone browser-choice prompt removed: the page remains in the browser opened by the user. */
+/* iPhone Chrome/Safari preference card removed from Settings. */
+function chromeUrl(){return location.href.replace(/^https:/,"googlechromes:").replace(/^http:/,"googlechrome:")}
+if(IOS&&/^https?:/.test(location.protocol)&&!/CriOS/.test(navigator.userAgent)){const p=G("arpan-iosopen","ask");
+ if(p==="chrome")location.href=chromeUrl();
+ else if(p==="ask"){const b=document.createElement("div");b.id="ios36bar";b.innerHTML='<span style="flex:1">Open this report app in:</span><button type="button" id="ioC">Chrome</button><button type="button" id="ioS">Safari</button>';document.body.appendChild(b);
+  $("ioC").onclick=()=>{S("arpan-iosopen","chrome");location.href=chromeUrl()};$("ioS").onclick=()=>{S("arpan-iosopen","safari");b.remove()}}}
 /* ===== colour Apply buttons ===== */
 window.addEventListener("input",cx,true);window.addEventListener("change",cx,true);
 function cx(e){const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="color"||t.__go)return;e.stopImmediatePropagation();const b=t.__ap;if(b)b.classList.add("pend")}
@@ -5615,17 +5577,22 @@ setTimeout(()=>{const h=bar.getBoundingClientRect().height;document.documentElem
 <style id="arpan-v37-ui">
 /* v37: crisp rectangular controls and report visibility controls */
 .panel,.admin-box,.calculator-box,.global-filter-box,.tpl-pt-card,.tpl-table-wrap,
-#rs36,#sk36,details,.device-item,.r input,.r select,
+#rs36,#sk36,#ios36,details,.device-item,.r input,.r select,
 input,select,textarea,button,.rep-page .tpl-table-wrap{border-radius:9px!important}
 #arpanTop .tb{border-radius:9px!important}
+.v37-controls{border:1px solid var(--ln);padding:10px;margin:8px 0;background:var(--bg)}
+.v37-controls .v37-group{padding:7px 0;border-bottom:1px solid var(--ln)}
+.v37-controls .v37-group:last-child{border-bottom:0}
+.v37-controls label{display:inline-flex;align-items:center;gap:6px;margin:4px 12px 4px 0;font-size:13px;color:var(--ink)}
+.v37-controls input[type=checkbox]{width:auto;min-height:0}
+@media print{.v37-controls{display:none!important}}
 </style>
 <script id="arpan-v37-script">
 (function(){
  const $=id=>document.getElementById(id), G=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}, S=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
  const key="arpan-v37-visibility";
  const defaults={header:true,patient:true,title:true,table:true,test:true,result:true,unit:true,range:true,footer:true};
- const state=Object.assign({},defaults);
- try{localStorage.setItem(key,JSON.stringify(defaults))}catch(e){}
+ const state=Object.assign({},defaults,G(key,{}));
  const selectors={
   header:".rep-page .tpl-header,.rep-page .tpl-loc-bar",
   patient:".rep-page .tpl-pt-card",
@@ -5657,8 +5624,30 @@ input,select,textarea,button,.rep-page .tpl-table-wrap{border-radius:9px!importa
   if(window.rep && !apply.running){apply.running=true;try{window.rep()}catch(e){}finally{apply.running=false}}
  }
  const host=document.querySelector("#mainSettings>div");
- // Report boxes/columns settings UI removed; report visibility remains at its default.
-
+ if(host){
+  const d=document.createElement("details");d.id="v37Visibility";d.className="admin-box";
+  d.innerHTML='<summary>👁 Report boxes &amp; columns — Show / Hide controls</summary><p class="t">Uncheck any item to hide it from the report. Your choices are saved on this device and can be changed any time.</p><div class="v37-controls">'+
+   '<div class="v37-group"><b>Report sections / boxes</b><br>'+
+   '<label><input type="checkbox" data-v37="header"> Header &amp; laboratory location</label>'+
+   '<label><input type="checkbox" data-v37="patient"> Patient information box</label>'+
+   '<label><input type="checkbox" data-v37="title"> Report title</label>'+
+   '<label><input type="checkbox" data-v37="table"> Entire test table</label>'+
+   '<label><input type="checkbox" data-v37="footer"> Footer / signature / bottom strip</label></div>'+
+   '<div class="v37-group"><b>Table columns (whole column)</b><br>'+
+   '<label><input type="checkbox" data-v37="test"> Test</label>'+
+   '<label><input type="checkbox" data-v37="result"> Result</label>'+
+   '<label><input type="checkbox" data-v37="unit"> Unit</label>'+
+   '<label><input type="checkbox" data-v37="range"> Reference Range</label></div>'+
+   '<div class="row"><button type="button" id="v37ShowAll">Show all</button><button type="button" class="gh" id="v37HideAll">Hide all</button><button type="button" class="gh" id="v37Reset">Reset defaults</button></div>'+
+   '<div class="t" id="v37Status" aria-live="polite"></div></div>';
+  host.insertBefore(d,host.firstChild);
+  d.querySelectorAll("[data-v37]").forEach(c=>{c.checked=!!state[c.dataset.v37]});
+  d.addEventListener("change",e=>{const c=e.target;if(!c.dataset.v37)return;state[c.dataset.v37]=c.checked;apply();$("v37Status").textContent="Visibility updated and saved."});
+  function setAll(v){Object.keys(state).forEach(k=>state[k]=v);d.querySelectorAll("[data-v37]").forEach(c=>c.checked=v);apply();$("v37Status").textContent=v?"All report sections and columns are visible.":"All report sections and columns are hidden."}
+  $("v37ShowAll").onclick=()=>setAll(true);
+  $("v37HideAll").onclick=()=>setAll(false);
+  $("v37Reset").onclick=()=>{Object.assign(state,defaults);d.querySelectorAll("[data-v37]").forEach(c=>c.checked=true);apply();$("v37Status").textContent="Default visibility restored."};
+ }
  // Number the six main navigation destinations in the same order as the sections below.
  const top=$("arpanTop");
  if(top){
@@ -6280,7 +6269,17 @@ body.ribbon-classic #arpanRibbon{display:none!important}
   if(a==='classic'){setMode('classic');return}
  };
  ribbon.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)action(b.dataset.act)});
- // Navigation/workspace style preferences removed.
+ // Add a visible preference in Settings (and therefore reachable from the ribbon Settings tab).
+ if(!$('arpanRibbonSettings')){
+  const box=document.createElement('details');box.id='arpanRibbonSettings';box.className='admin-box';box.open=true;
+  box.innerHTML='<summary>🧭 Navigation & Workspace Style</summary><div style="padding:10px 2px"><label for="arpanUiMode">Choose navigation interface</label><select id="arpanUiMode"><option value="ribbon">Microsoft Word-style Ribbon only</option><option value="classic">Classic / Old Navigation only</option><option value="both">Both: Ribbon + Classic Navigation</option></select><p class="t" id="arpanUiModeStatus">Choose one navigation style or use both together.</p><div style="margin-top:12px;border-top:1px solid var(--ln);padding-top:10px"><label for="arpanWorkspaceStyle">Microsoft Word Workspace &amp; Interface (20 styles)</label><select id="arpanWorkspaceStyle">'+workspaceStyles.map(x=>'<option value="'+x[0]+'">'+x[0]+'. '+x[1]+'</option>').join('')+'</select><p class="t" id="arpanWorkspaceStyleStatus">Choose one of 20 Word-inspired workspace interfaces.</p><button type="button" id="arpanWorkspaceStyleApply">Apply Workspace Interface</button></div><div style="margin-top:10px"><label for="arpanRibbonStyle">Microsoft Word Ribbon Colour (20 designs)</label><select id="arpanRibbonStyle">'+ribbonStyles.map(x=>'<option value="'+x[0]+'">'+x[0]+'. '+x[1]+'</option>').join('')+'</select><p class="t">Choose a professional colour design for the Ribbon. Report colours and A4 print layout remain unchanged.</p><button type="button" id="arpanRibbonStyleApply">Apply Ribbon Design</button></div><p class="t">Your navigation selection and Ribbon design are saved on this device.</p><button type="button" id="arpanUiModeApply">Apply navigation selection</button></div>';
+  settings.querySelector(':scope>div')?.prepend(box);
+  $('arpanUiModeApply').addEventListener('click',()=>setMode($('arpanUiMode').value));
+  $('arpanUiMode').addEventListener('change',()=>setMode($('arpanUiMode').value));
+  $('arpanRibbonStyleApply').addEventListener('click',()=>applyRibbonStyle($('arpanRibbonStyle').value));
+  $('arpanWorkspaceStyleApply').addEventListener('click',()=>applyWorkspaceStyle($('arpanWorkspaceStyle').value));
+  $('arpanWorkspaceStyle').addEventListener('change',()=>applyWorkspaceStyle($('arpanWorkspaceStyle').value));
+ }
  // v62: Navigation shortcuts, detachable utility panels, and user-pinnable sections.
  const navHost=document.createElement('div');navHost.id='arpanNavDetachedHost';document.body.appendChild(navHost);
  const detached=[
@@ -7105,6 +7104,7 @@ add.addEventListener("click",e=>{const f=sel.value!==""?sel._found?.[+sel.value]
 
 /* ===== v90: full-coverage dark theme (A4 report preview stays white) ===== */
 :root[data-theme="dark"]{--bg:#0F172A;--sf:#1E293B;--ink:#E5EDF7;--mu:#9FB0C5;--ln:#334155;--ac:#60A5FA;--ai:#06182a;--rd:#ff8a80;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--bg:#0F172A;--sf:#1E293B;--ink:#E5EDF7;--mu:#9FB0C5;--ln:#334155;--ac:#60A5FA;--ai:#06182a;--rd:#ff8a80;color-scheme:dark}}
 html[data-theme="dark"]{background:var(--bg)!important;color-scheme:dark}
 html[data-theme="dark"] body{background:var(--bg)!important;color:var(--ink)!important}
 html[data-theme^="d-"]{background:var(--bg)!important;color-scheme:dark}
@@ -7904,9 +7904,22 @@ var TOPICS=[
   TOPICS.splice(ci,1,{t:"Hemoglobin",f:F,i:by(["Hemoglobin"])},{t:"RBC Indices",f:F,i:by(["RBC count","PCV / Hematocrit","MCHC","MCH","MCV","RDW"])},{t:"TLC & DLC",f:F,merge:1,i:by(["Total leukocyte count","Neutrophils","Lymphocytes","Eosinophils","Monocytes","Basophils"])},{t:"Platelets",f:F,i:by(["Platelet count"])})}
 })();
 function fam(ti){return TOPICS[ti].f||TOPICS[ti].t}
-function num(v){var n=parseFloat(String(v==null?"":v).replace(/,/g,""));return isNaN(n)?null:n}
-function stat(r){var raw=String(r.v==null?"":r.v).trim(),g=String(r.r||""),m,lo=null,hi=null,v=num(raw),vlo=v,vhi=v;if(v===null)return null;
- if(m=raw.match(/^(\d+(?:\.\d+)?)\s*(?:-|\u2013|to)\s*(\d+(?:\.\d+)?)/)){vlo=+m[1];vhi=+m[2]}
+/* v133: robust value reader. Hb: "12.5", "12.5 g/dL", "gm 12.5", "g/dL: 12.5", "12.5 (86%)", "(86%) 12.5 gm" -> grams; only "%" given -> converted to g/dL */
+function aplVal(raw,name){var s=String(raw==null?"":raw).replace(/,/g,"").trim();if(!s||/^[<>\u2264\u2265]/.test(s))return null;
+ if(/^(hemoglobin|haemoglobin|hb\b)/i.test(String(name||"").trim())){
+  var re=/(\d+(?:\.\d+)?)/g,m,gram=null,plain=null,pct=null;
+  while((m=re.exec(s))){var b=s.slice(Math.max(0,m.index-10),m.index),a=s.slice(m.index+m[1].length,m.index+m[1].length+10),v=parseFloat(m[1]);
+   if(/^\s*%/.test(a)||/(percent|pct)\s*[:=\-]?\s*$/i.test(b)){if(pct===null)pct=v;continue}
+   if(/^\s*(g\s*\/\s*d?l|gms?\b|grams?\b|g\s*%|g\b)/i.test(a)||/(g\s*\/\s*d?l|gms?|grams?|g)\s*[:=\-]?\s*\(?\s*$/i.test(b)){if(gram===null)gram=v;continue}
+   if(plain===null)plain=v}
+  if(gram!==null)return gram;if(plain!==null)return plain;
+  if(pct!==null){var ref=parseFloat((document.getElementById("calcHbReference")||{}).value)||14.5;return +(window.__hbF69?pct/6.9:pct*ref/100).toFixed(2)}
+  return null}
+ var n=s.match(/-?\d+(?:\.\d+)?/);return n?parseFloat(n[0]):null}
+window.__aplVal=aplVal;
+function num(v,name){return aplVal(v,name)}
+function stat(r){var raw=String(r.v==null?"":r.v).trim(),g=String(r.r||""),m,lo=null,hi=null,v=num(raw,r.n),vlo=v,vhi=v;if(v===null)return null;
+ if(!/^(hemoglobin|haemoglobin|hb\b)/i.test(String(r.n||"").trim())&&(m=raw.match(/^(\d+(?:\.\d+)?)\s*(?:-|\u2013|to)\s*(\d+(?:\.\d+)?)/))){vlo=+m[1];vhi=+m[2]}
  if(m=g.match(/(-?\d[\d.]*)\s*(?:-|\u2013|to)\s*(-?\d[\d.]*)/)){lo=+m[1];hi=+m[2]}
  else if(m=g.match(/(?:<|\u2264|upto|up to)\s*(\d[\d.]*)/i))hi=+m[1];
  else if(m=g.match(/(?:>|\u2265)\s*(\d[\d.]*)/))lo=+m[1];
@@ -7975,7 +7988,7 @@ function build(rows){
  Object.keys(pans).forEach(function(g){var P=pans[g];blockImps(P.head,P.idx,rr,true).forEach(add)});
  var out=[],n=rows.length,sep=S.dept==="separate",DI=deptInfo(rows),uid=[],pbAt={},u=0,at={},cl=[],lastIdx={},k,i;
  /* v128: automatic page allocation - one department per page when "Separate pages" is chosen */
- for(i=0;i<n;i++){if(rows[i]&&sep&&DI.brk[i]&&S.sel[selClass(DI.brk[i])]&&i>0){u++;pbAt[i]=1}uid[i]=u}
+ for(i=0;i<n;i++){if(rows[i]&&i>0&&((sep&&DI.brk[i]&&S.sel[selClass(DI.brk[i])])||(window.__apPB&&window.__apPB(rows[i])))){u++;pbAt[i]=1}uid[i]=u}
  /* v129: interpretation placement - group (near tests) | test (each test) | panel (below each panel) | bottom (below whole department / report) */
  var mode=S.place,pu=[],pc=0,lastP={};
  if(S.show===false)after={};
@@ -7991,7 +8004,7 @@ function build(rows){
   else t=x.after;
   if(t===undefined)t=x.after;(at[t]=at[t]||[]).push(x)})
  rows.forEach(function(r,i){var dk0=DI.key[i],dk=/^[HBSI]$/.test(dk0||"")?dk0:(dk0==="B?"?"B":"");
-  out.push(r?Object.assign({},r,pbAt[i]?{pb:1,dk:dk}:{dk:dk}):r);(at[i]||[]).forEach(function(x){var o={t:"imp",n:"",html:x.html,a:x.a,dk:dk};if(x.a&&x.a.g)o.g=x.a.g;out.push(o)})});return out}
+  out.push(r?Object.assign({},r,pbAt[i]?{pb:1,dk:dk}:{dk:dk}):r);(at[i]||[]).forEach(function(x){var o={t:"imp",n:"",html:x.html,a:x.a,dk:dk};if(x.a&&x.a.g)o.g=x.a.g;out.push(o)})});try{window.__apHeads=out.filter(function(r){return r&&(r.t==="sec"||r.t==="sub")}).map(function(r){return{t:r.t,n:String(r.n||"")}})}catch(e){}return out}
 /* v128: department detection (Hematology / Biochemistry / Serology / Immunology / Urine / Stool / Semen / Culture) */
 function selClass(k){return /^g/.test(k)?"G":k==="B?"?"B":k}
 function deptInfo(rows){
@@ -8005,7 +8018,7 @@ function deptInfo(rows){
   key[i]=cur}
  return{key:key,brk:brk}}
 /* v125: department order, single panel name, uniform size */
-var DEPTS=[["H","Hematology",/h(a)?ematolog|cbc/i],["B","Clinical Biochemistry",/biochem/i],["S","Serology",/serolog/i],["I","IMMUNOLOGY",/immuno/i]];
+var DEPTS=[["H","Hematology",/h(a)?ematolog|cbc|esr\s*&?\s*coagulation/i],["B","Clinical Biochemistry",/biochem/i],["S","Serology",/serolog/i],["I","IMMUNOLOGY",/immuno/i]];
 var TD={"Blood Sugar":"B","HbA1c":"B","Liver Function Test":"B","Kidney Function Test":"B","Lipid Profile":"B","Calcium":"B","Iron Profile":"B","Hematology (CBC)":"H","ESR & Coagulation":"H","Blood Group":"H","Serology":"S","Vitamin D":"I","Vitamin B12":"I","Thyroid Profile":"I"};
 var ORDER=["Blood Sugar","HbA1c","Liver Function Test","Kidney Function Test","Lipid Profile","Calcium","Iron Profile","Hematology (CBC)","ESR & Coagulation","Blood Group","Serology","Vitamin D","Vitamin B12","Thyroid Profile"];
 function topicOf(r){if(ex(r))return null;var n=String(r.n||"");for(var i=0;i<TOPICS.length;i++)if(!TOPICS[i].s&&match(TOPICS[i],n)>=0)return TOPICS[i].f||TOPICS[i].t;return null}
@@ -8145,16 +8158,94 @@ html body.aplHdrGrad.stat:not([class*="rd-c"]):not([class*="rd-n"]):not([class*=
  setTimeout(sync,600);setTimeout(sync,2000);
 })();
 </script>
-
-<style id="arpan-universal-responsive">
-html{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;}
-body{width:100%;max-width:100%;min-width:0;}
-.wrap{width:100%;max-width:1340px;margin-inline:auto;}
-@media (max-width:980px){body:not(.pcv) .wrap{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important;max-width:100%!important;padding:8px!important;}body:not(.pcv) .wrap>.panel{width:100%!important;max-width:100%!important;min-width:0!important;position:static!important;max-height:none!important;overflow:visible!important;}}
-@media (max-width:520px){body:not(.pcv) .wrap{padding:6px!important;gap:8px!important;}body:not(.pcv) .g{grid-template-columns:minmax(0,1fr)!important;}body:not(.pcv) .g .f{grid-column:1/-1;}body:not(.pcv) input,body:not(.pcv) select,body:not(.pcv) textarea{max-width:100%;font-size:16px!important;}body:not(.pcv) .r{grid-template-columns:minmax(0,1fr) 62px 48px 68px 24px 20px!important;gap:3px!important;}}
-@media (hover:none){button{touch-action:manipulation;}}
-@media print{.wrap{width:100%!important;max-width:none!important;}}
+<style id="v133-interp-wrap">
+/* v133: long interpretation text wraps onto the next line instead of being cut at the right edge */
+.rep-page tr.imp-row td,.rep-page tr.imp-row td *{white-space:normal!important;overflow-wrap:anywhere;word-break:normal;text-overflow:clip!important}
+.rep-page tr.imp-row td{max-width:0;overflow:visible!important;text-align:left!important;box-sizing:border-box}
+.rep-page tr.imp-row ul{padding-right:6px!important;margin-right:0!important}
+.rep-page tr.imp-row li{display:list-item;max-width:100%}
+.rep-page td.ir-cell{white-space:normal;line-height:1.25}
 </style>
+
+<script id="v135-heading-pages">
+/* v135: Heading-wise pages - works for departments AND profiles (KFT, LFT, Lipid, Iron ...). Breaks are stored by heading name. */
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var KEY="arpan-v135-breaks",DEPT=/h(a)?ematolog|biochem|serolog|immuno/i,DLC=/differential|\bdlc\b/i;
+function norm(n){return String(n||"").toLowerCase().replace(/[^a-z0-9]+/g,"")}
+var set={};try{(JSON.parse(localStorage.getItem(KEY)||"[]")||[]).forEach(function(k){set[k]=1})}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(Object.keys(set)))}catch(e){}}
+window.__apPB=function(r){return !!(r&&(r.t==="sec"||r.t==="sub")&&set[norm(r.n)])};
+function heads(){return (window.__apHeads||[]).filter(function(h){return norm(h.n)})}
+function isDept(h){return h.t==="sec"&&DEPT.test(h.n)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function engine(mode,all){var m=$("deptMode");if(m){m.value=mode;m.dispatchEvent(new Event("change",{bubbles:true}))}
+ if(all!==undefined)[].forEach.call(document.querySelectorAll("#deptBar [data-d]"),function(c){if(c.checked!==all){c.checked=all;c.dispatchEvent(new Event("change",{bubbles:true}))}})}
+function redraw(){try{window.rep()}catch(e){console.warn("v135",e)}}
+var sig="";
+function build(force){var box=$("v135List");if(!box)return;var hs=heads(),sg=hs.map(function(h){return h.t+":"+h.n+":"+(set[norm(h.n)]?1:0)}).join("|");if(!force&&sg===sig)return;sig=sg;
+ if(!hs.length){box.innerHTML='<span class="t">There is no heading or panel in the report yet.</span>';return}
+ var seen={};
+ box.innerHTML=hs.filter(function(h){var k=norm(h.n);if(seen[k])return false;seen[k]=1;return true}).map(function(h){return '<label style="display:flex;gap:7px;align-items:center;margin:3px 0"><input type="checkbox" data-pbn="'+esc(norm(h.n))+'" style="width:auto"'+(set[norm(h.n)]?" checked":"")+'><span style="flex:1;overflow-wrap:anywhere;font-weight:600">'+esc(h.n)+'</span><small style="opacity:.7">'+(isDept(h)?"Department":"Profile / Panel")+'</small></label>'}).join("")}
+function mount(){if($("v135Box"))return true;var host=$("deptBar")||$("rows");if(!host)return false;
+ var d=document.createElement("details");d.id="v135Box";d.open=true;d.style.cssText="margin:8px 0;border:1.5px solid var(--ac);border-radius:8px;padding:6px 8px";
+ d.innerHTML='<summary style="cursor:pointer"><b>\u{1F4D1} Heading-wise pages</b> \u2013 all on one page, or each heading on its own page (open / close)</summary>'+
+ '<p class="t" style="margin:6px 0">Works for Hematology, Clinical Biochemistry, Serology, Immunology and for profiles such as KFT, LFT, Lipid Profile, Iron Profile.</p>'+
+ '<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" id="v135One">\u{1F4C3} All on one page (together)</button><button type="button" class="gh" id="v135Dept">\u{1F3E5} Departments on separate pages only</button><button type="button" class="gh" id="v135Prof">\u{1F9EA} Every profile on a separate page (KFT, LFT, Lipid, Iron\u2026)</button><button type="button" class="gh" id="v135All">\u{1F4D1} Every heading on a separate page</button></div>'+
+ '<div style="margin-top:8px"><b style="font-size:12px">Start on a new page (tick = new page):</b><div id="v135List" style="margin-top:4px;max-height:260px;overflow:auto"></div></div><div id="v135Msg" class="t" role="status"></div>';
+ (host.id==="deptBar")?host.after(d):host.parentNode.insertBefore(d,host);
+ var msg=function(t){$("v135Msg").textContent=t};
+ function setAll(fn){set={};heads().forEach(function(h){if(fn(h))set[norm(h.n)]=1});save()}
+ function go(t){sig="";redraw();build(true);msg(t)}
+ $("v135One").onclick=function(){set={};save();engine("combined",false);go("All headings continue on the same page(s) - a new page starts only when the page is full.")};
+ $("v135Dept").onclick=function(){set={};save();engine("separate",true);go("Each department (Hematology / Biochemistry / Serology / Immunology) starts on its own page.")};
+ $("v135Prof").onclick=function(){engine("combined",false);setAll(function(h){return !isDept(h)&&!DLC.test(h.n)});go("Each profile / panel (KFT, LFT, Lipid, Iron\u2026) starts on a new page. DLC stays with TLC - tick it below if you want it separate.")};
+ $("v135All").onclick=function(){engine("separate",true);setAll(function(h){return !isDept(h)&&!DLC.test(h.n)});go("Every heading (departments and profiles) starts on its own page. DLC stays with TLC - tick it below if you want it separate.")};
+ d.addEventListener("change",function(e){var c=e.target.closest&&e.target.closest("input[data-pbn]");if(!c)return;var k=c.getAttribute("data-pbn");if(c.checked)set[k]=1;else delete set[k];save();sig="";redraw();build(true);msg("Page break "+(c.checked?"added":"removed")+".")});
+ build(true);return true}
+var prev=window.rep;
+window.rep=function(){var r=typeof prev==="function"?prev.apply(this,arguments):undefined;try{mount();build()}catch(e){console.warn("v135",e)}return r};
+var tries=0,t=setInterval(function(){try{mount();build()}catch(e){}if(++tries>40)clearInterval(t)},500);
+})();
+</script>
+
+<script id="arpan-v138-settings-order">
+(function(){
+  function arrange(){
+    var ms=document.getElementById('mainSettings');
+    var host=ms&&ms.querySelector(':scope>div');
+    if(!host)return;
+    var bySummary=function(re){
+      return Array.prototype.find.call(host.children,function(n){
+        var s=n.querySelector&&n.querySelector(':scope>summary');
+        return n.tagName==='DETAILS'&&s&&re.test(s.textContent||'');
+      });
+    };
+    var ordered=[
+      document.getElementById('calculatorsOption'),
+      bySummary(/Lab Details\s*&\s*Technologist control/i),
+      bySummary(/Premium appearance\s*&\s*system settings/i),
+      document.getElementById('labAccountSettings'),
+      document.getElementById('cloudSection'),
+      document.getElementById('arpanPinManager')
+    ];
+    var anchor=host.firstElementChild;
+    ordered.forEach(function(node){
+      if(!node)return;
+      if(node.id==='arpanPinManager' && node.parentElement!==host)return;
+      host.insertBefore(node,anchor);
+    });
+    var finder=document.getElementById('settingsFinder');
+    if(finder)finder.remove();
+    var ios=document.getElementById('ios36');
+    if(ios)ios.remove();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arrange,{once:true});
+  else arrange();
+})();
+</script>
+
 </body>
 
 <script id="v74-tlc-dlc-special-search">
@@ -9740,92 +9831,81 @@ var n=0,t=setInterval(function(){if(touched||++n>12){clearInterval(t);return}bui
 </script>
 
 <script id="arpan-v131-ircol">
-/* v131: "Interpretation" column - Result vs Reference Range -> High / Low / Normal (inclusive limits) */
+/* v136: Result vs Reference Range -> arrow mark BESIDE the result (no separate column, no High/Low text); show/hide option */
 (function(){
 "use strict";
-var KEY="arpan-v131-ircol",mode="arrow";
-try{mode=localStorage.getItem(KEY)||"arrow"}catch(e){}
-var TXT={arrow:{H:"\u2191 High",L:"\u2193 Low",N:"Normal"},tri:{H:"\u25B2 High",L:"\u25BC Low",N:"\u2713 Normal"}};
+var KEY="arpan-v131-ircol",KS="arpan-v136-irshow",mode="arrow",show=true;
+try{mode=localStorage.getItem(KEY)||"arrow";if(mode==="off"){mode="arrow";show=false}var sv=localStorage.getItem(KS);if(sv!==null)show=sv!=="0"}catch(e){}
+var ARW={arrow:{H:"\u2191",L:"\u2193",A:"\u2191"},tri:{H:"\u25B2",L:"\u25BC",A:"\u25B2"}};
 var NUM="(-?\\d+(?:\\.\\d+)?)";
 var RE_PAIR=new RegExp(NUM+"\\s*(?:-|\\u2013|\\u2014|to)\\s*"+NUM,"i"),
     RE_UP=new RegExp("(?:<\\s*=?|\\u2264|up\\s*to|upto|less than|below|not more than)\\s*"+NUM,"i"),
     RE_LO=new RegExp("(?:>\\s*=?|\\u2265|more than|above|greater than|not less than)\\s*"+NUM,"i");
-/* returns "H" | "L" | "N" | "" (blank when the result or the range is not numeric) */
-window.__irStat=function(v,rng){
+/* returns "H" | "L" | "N" | "A" | "" ; limits are inclusive (equal = Normal) */
+window.__irStat=function(v,rng,name){
  try{
-  v=String(v==null?"":v).trim().replace(/,/g,"");
-  var m=v.match(/^(-?\d+(?:\.\d+)?)\s*[a-z%\/]*$/i);if(!m)return"";
-  var n=parseFloat(m[1]);rng=String(rng==null?"":rng).replace(/,/g,"");if(!rng.trim())return"";
+  var raw=String(v==null?"":v).replace(/,/g,"").trim();if(!raw)return"";
+  var rg=String(rng==null?"":rng).replace(/,/g,""),n=null;
+  if(/^(hemoglobin|haemoglobin|hb\b)/i.test(String(name||"").trim())&&window.__aplVal)n=window.__aplVal(raw,name);
+  if(n===null){var s=raw.replace(/[a-z\u00b5%\u00b0\/]+/gi," ").replace(/\s+/g," ").trim();if(/^-?\d+(?:\.\d+)?$/.test(s))n=parseFloat(s)}
+  if(n===null){
+   var t=raw.match(/^1\s*:\s*(\d+)/);
+   if(t){var cw=document.getElementById("calcWidalCutoff"),cut=parseFloat(cw&&cw.value)||40;return +t[1]>cut?"H":"N"}
+   if(/^(nil|neg|negative|absent|not seen|not detected|non.?reactive|normal|none|no\b|clear|nad)/i.test(raw))return"N";
+   if(/positive|reactive|detected|present|^\+|abnormal|seen|turbid|trace/i.test(raw))return"A";
+   return""}
   var best=null,lo=null,hi=null,x;
-  if((x=RE_PAIR.exec(rng))&&(best===null||x.index<best)){best=x.index;lo=parseFloat(x[1]);hi=parseFloat(x[2])}
-  if((x=RE_UP.exec(rng))&&(best===null||x.index<best)){best=x.index;lo=null;hi=parseFloat(x[1])}
-  if((x=RE_LO.exec(rng))&&(best===null||x.index<best)){best=x.index;hi=null;lo=parseFloat(x[1])}
+  if((x=RE_PAIR.exec(rg))&&(best===null||x.index<best)){best=x.index;lo=parseFloat(x[1]);hi=parseFloat(x[2])}
+  if((x=RE_UP.exec(rg))&&(best===null||x.index<best)){best=x.index;lo=null;hi=parseFloat(x[1])}
+  if((x=RE_LO.exec(rg))&&(best===null||x.index<best)){best=x.index;hi=null;lo=parseFloat(x[1])}
   if(best===null)return"";
   if(lo!==null&&n<lo)return"L";
   if(hi!==null&&n>hi)return"H";
   return"N"}catch(e){return""}};
-function addCol(){
- if(mode==="off")return;var T=TXT[mode]||TXT.arrow;
- document.querySelectorAll("#rep .rep-page table").forEach(function(tb){
-  if(tb.dataset.ir)return;var hr=tb.querySelector("thead tr");if(!hr)return;var n=hr.children.length;if(!n)return;
-  tb.dataset.ir="1";
-  var th=document.createElement("th");th.textContent="Interpretation";hr.appendChild(th);
-  var cols=tb.querySelectorAll("colgroup col");
-  if(cols.length===n){var w=[].map.call(cols,function(c){return parseFloat(c.style.width)||0}),s=w.reduce(function(a,b){return a+b},0)||100,k=(100-16)/s;
-   cols.forEach(function(c,i){c.style.width=(w[i]*k).toFixed(2)+"%"});
-   var nc=document.createElement("col");nc.style.width="16%";cols[cols.length-1].parentNode.appendChild(nc)}
-  tb.querySelectorAll("tbody tr").forEach(function(tr){
-   var ch=[].slice.call(tr.children);if(!ch.length)return;
-   var span=ch.reduce(function(a,c){return a+(c.colSpan||1)},0);if(ch.length===1){ch[0].colSpan=n+1;return}if(span!==n)return;
-   if(ch.length===n){var td=document.createElement("td"),st=tr.dataset.st||"";td.className="ir-cell";td.style.cssText=ch[0].getAttribute("style")||"";
-    if(st){td.textContent=T[st];td.style.fontWeight=st==="N"?"400":"700";td.style.color=st==="H"?"#b00020":st==="L"?"#0d47a1":"#1b5e20"}
-    tr.appendChild(td)}
-   else{var l=ch[ch.length-1];l.colSpan=(l.colSpan||1)+1}})})}
+function addArrows(){
+ if(!show)return;var T=ARW[mode]||ARW.arrow;
+ document.querySelectorAll("#rep .rep-page table tbody tr[data-st]").forEach(function(tr){
+  var st=tr.getAttribute("data-st");if(!st||st==="N"||!T[st])return;
+  var td=tr.children[1];if(!td||td.querySelector(".ir-arrow"))return;
+  var sp=document.createElement("span");sp.className="ir-arrow";sp.textContent=T[st];
+  sp.style.cssText="margin-left:4px;font-weight:900;color:"+(st==="L"?"#0d47a1":"#b00020");
+  td.appendChild(sp)})}
 var prev=window.rep;
-if(typeof prev==="function")window.rep=function(){var r=prev.apply(this,arguments);try{addCol()}catch(e){console.warn("v131 interpretation column:",e)}return r};
-function ui(){var bar=document.querySelector("#impBar .imp-bar");if(!bar||document.getElementById("impCol"))return;
+if(typeof prev==="function")window.rep=function(){var r=prev.apply(this,arguments);try{addArrows()}catch(e){console.warn("v136 result arrow:",e)}return r};
+function ui(){var bar=document.querySelector("#impBar .imp-bar");if(!bar||document.getElementById("impArrowShow"))return;
  var l=document.createElement("label");
- l.innerHTML='Result column (Result vs Reference): <select id="impCol"><option value="arrow">\u2191 High / \u2193 Low / Normal</option><option value="tri">\u25B2 High / \u25BC Low / \u2713 Normal</option><option value="off">Off (no column)</option></select>';
- bar.insertBefore(l,bar.firstChild);var s=l.querySelector("select");s.value=mode;
- s.onchange=function(){mode=s.value;try{localStorage.setItem(KEY,mode)}catch(e){}if(typeof window.rep==="function")window.rep()}}
+ l.innerHTML='<input type="checkbox" id="impArrowShow"> Show arrow beside result (\u2191 high / \u2193 low) &nbsp;Style: <select id="impCol"><option value="arrow">\u2191 \u2193</option><option value="tri">\u25B2 \u25BC</option></select>';
+ bar.insertBefore(l,bar.firstChild);
+ var cb=l.querySelector("input"),s=l.querySelector("select");cb.checked=show;s.value=mode;
+ function redo(){if(typeof window.rep==="function")window.rep()}
+ cb.onchange=function(){show=cb.checked;try{localStorage.setItem(KS,show?"1":"0")}catch(e){}redo()};
+ s.onchange=function(){mode=s.value;try{localStorage.setItem(KEY,mode)}catch(e){}redo()}}
 try{ui()}catch(e){console.warn(e)}
 try{if(typeof window.rep==="function")window.rep()}catch(e){console.warn(e)}
 })();
 </script>
-
-<style id="arpanThemeFix">
-:root{color-scheme:light}
-#arpanThemeFab{position:fixed;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:2147483000;display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--sf);border:1px solid var(--ln);box-shadow:0 2px 10px rgba(0,0,0,.22);font:600 12px/1 var(--ui-font)}
-#arpanThemeFab button{all:unset;box-sizing:border-box;min-width:34px;height:30px;padding:0 9px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:var(--mu);background:transparent;-webkit-tap-highlight-color:transparent}
-#arpanThemeFab button[aria-pressed="true"]{background:var(--ac);color:var(--ai)}
-#arpanThemeFab button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
-/* printing / Save-as-PDF is always the light report, whatever the screen theme */
-@media print{
- #arpanThemeFab{display:none!important}
- html[data-theme],html[data-theme] body{background:#fff!important;color:#111!important}
- html{color-scheme:light!important}
-}
-</style>
-<script>
+<script id="arpan-v136-autoresult">
+/* v136: Daily Patient List -> "Open" automatically jumps to Results editing (first empty result box gets the cursor) */
 (function(){
-var T=window.ArpanTheme;if(!T||document.getElementById('arpanThemeFab'))return;
-var fab=document.createElement('div');fab.id='arpanThemeFab';fab.setAttribute('role','group');fab.setAttribute('aria-label','Theme mode');
-var defs=[['light','☀️','Light'],['dark','🌙','Night'],['auto','A','Auto (follow device)']];
-defs.forEach(function(d){var b=document.createElement('button');b.type='button';b.dataset.m=d[0];b.title=d[2];b.setAttribute('aria-label',d[2]);b.textContent=d[1];
- b.addEventListener('click',function(){T.setMode(d[0])});fab.appendChild(b)});
-document.body.appendChild(fab);
-var sel=document.getElementById('reportTheme'),mode=document.getElementById('themeMode');
-function sync(){
- [].forEach.call(fab.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(b.dataset.m===T.state.mode))});
- if(mode)mode.value=T.state.mode;
- var t=document.documentElement.getAttribute('data-theme');
- if(sel&&sel.querySelector('option[value="'+t+'"]'))sel.value=t;
-}
-window.addEventListener('arpan-theme',sync);
-if(mode)mode.addEventListener('change',function(){T.setMode(mode.value)});
-/* picking a style in the older theme list also sets the day/night side */
-if(sel)sel.addEventListener('change',function(){T.pickStyle(sel.value)});
-/* older scripts may have restored a stale theme while loading: make the engine's choice final */
-T.apply();sync();
+"use strict";
+var KEY="arpan-v136-autoresult";
+function on(){try{return localStorage.getItem(KEY)!=="0"}catch(e){return true}}
+function goResult(){
+ if(!on())return;
+ var r=[].slice.call(document.querySelectorAll(".panel.edit>details")).filter(function(d){var m=d.querySelector(":scope>summary");return m&&/^3\./.test(m.textContent.trim())})[0];
+ if(r){var p=r;while(p){if(p.tagName==="DETAILS")p.open=true;p=p.parentElement}}
+ var inp=[].slice.call(document.querySelectorAll('#rows [data-k="v"]'));
+ var f=inp.filter(function(x){return !x.disabled&&x.offsetParent!==null&&!String(x.value||"").trim()})[0]||inp.filter(function(x){return !x.disabled&&x.offsetParent!==null})[0]||inp[0];
+ if(!f)return;
+ try{f.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}
+ setTimeout(function(){try{f.focus({preventScroll:true});if(f.tagName==="INPUT"&&f.select)f.select()}catch(e){}},400)}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#qList [data-o]");if(b){setTimeout(goResult,350);setTimeout(goResult,850)}},true);
+var q=window.__lq;if(q&&typeof q.load==="function"){var o=q.load;q.load=function(){var x=o.apply(this,arguments);setTimeout(goResult,300);return x}}
+var host=document.getElementById("qDay");
+if(host&&host.parentElement&&!document.getElementById("autoResultOn")){
+ var l=document.createElement("label");l.className="t";l.style.cssText="display:flex;gap:6px;align-items:center;margin:6px 0";
+ l.innerHTML='<input type="checkbox" id="autoResultOn" style="width:auto"> Open dabate hi Result editing me jao (automatic)';
+ host.parentElement.parentElement.insertBefore(l,document.getElementById("qList"));
+ var c=l.querySelector("input");c.checked=on();c.onchange=function(){try{localStorage.setItem(KEY,c.checked?"1":"0")}catch(e){}}}
 })();
 </script>
